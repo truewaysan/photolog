@@ -1,0 +1,26 @@
+{
+  "name": "自己探求フォトログ",
+  "short_name": "フォトログ",
+  "description": "外で撮った写真に音声入力でコメントを添えて記録し、自分の関心・考え方の傾向を振り返るための素材にするアプリ",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F6F8",
+  "theme_color": "#3E5C76",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

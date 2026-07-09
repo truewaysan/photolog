@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <title>フォトログ - 自己探求</title>
+  <meta name="theme-color" content="#3E5C76" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="フォトログ" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+  <link rel="icon" href="./icons/icon-192.png" type="image/png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>フォトログ</h1>
+      <div class="sub">写真に、そのときの言葉を添える</div>
+    </div>
+  </header>
+
+  <!-- ================= 取り込み(ホーム) ================= -->
+  <main id="view-import" class="view active">
+    <div class="hero">
+      <div class="hero-emoji">📷</div>
+      <p class="hero-lead">外で撮った写真に、音声入力でコメントを添えて記録します。<br>あとで自分の関心や考え方の傾向を振り返るための素材になります。</p>
+    </div>
+
+    <div class="section-title">写真を取り込む</div>
+    <div class="import-grid">
+      <button class="ibtn primary" id="pickLibrary">
+        <span class="e">🖼️</span>
+        <span class="l">ライブラリから選ぶ</span>
+        <span class="d">複数枚まとめて選択できます</span>
+      </button>
+      <button class="ibtn" id="pickCamera">
+        <span class="e">📸</span>
+        <span class="l">カメラで撮る</span>
+        <span class="d">その場で1枚撮影します</span>
+      </button>
+    </div>
+    <!-- accept=image/* multiple: ライブラリから複数選択 -->
+    <input type="file" id="fileLibrary" accept="image/*" multiple hidden />
+    <!-- capture=environment: カメラ直接起動 -->
+    <input type="file" id="fileCamera" accept="image/*" capture="environment" hidden />
+
+    <div class="section-title">写真なしで記録する</div>
+    <button class="ibtn memo" id="openMemo">
+      <span class="e">✏️</span>
+      <span class="l">気づきメモ</span>
+      <span class="d">散歩中にふと考えたことを音声でメモ</span>
+    </button>
+
+    <div class="section-title">本について記録する</div>
+    <button class="ibtn book" id="openBook">
+      <span class="e">📖</span>
+      <span class="l">読書ノート</span>
+      <span class="d">引用・反応・考えを本ごとに記録</span>
+    </button>
+
+    <p class="hint" id="importStatus"></p>
+  </main>
+
+  <!-- ================= 気づきメモ入力 ================= -->
+  <main id="view-memo" class="view">
+    <div class="comment-top">
+      <button class="link-btn" id="memoQuit">やめる</button>
+      <div class="progress">✏️ 気づきメモ</div>
+    </div>
+
+    <div class="comment-field">
+      <textarea id="memoInput" rows="4"
+        placeholder="キーボードのマイクボタンで音声入力できます。いま考えたこと・気づいたことを。"></textarea>
+    </div>
+
+    <div class="section-title">状況（任意）</div>
+    <div class="chip-row" id="memoSituation">
+      <button class="chip" data-sit="散歩中">散歩中</button>
+      <button class="chip" data-sit="移動中">移動中</button>
+      <button class="chip" data-sit="お店">お店</button>
+      <button class="chip" data-sit="家">家</button>
+      <button class="chip" data-sit="その他">その他</button>
+    </div>
+    <input type="text" id="memoSituationFree" class="text-input" placeholder="自由入力（例: カフェで読書中）" />
+
+    <div class="section-title">場所（任意）</div>
+    <div class="memo-place-row">
+      <input type="text" id="memoPlace" class="text-input" placeholder="場所名（例: 近所の公園）" />
+      <button class="btn ghost sm" id="memoGeo">📍 現在地</button>
+    </div>
+    <p class="hint" id="memoGeoStatus"></p>
+
+    <button class="btn" id="memoSave" style="margin-top:6px">記録する</button>
+  </main>
+
+  <!-- ================= 読書ノート入力 ================= -->
+  <main id="view-book" class="view">
+    <div class="comment-top">
+      <button class="link-btn" id="bookQuit">やめる</button>
+      <div class="progress">📖 読書ノート</div>
+    </div>
+
+    <div class="book-cover">
+      <div class="book-cover-thumb" id="bookCoverThumb"><span class="book-cover-ph">📷</span></div>
+      <div class="book-cover-actions">
+        <button class="btn ghost sm" id="bookPickCover">表紙を選ぶ</button>
+        <button class="btn ghost sm" id="bookShootCover">撮影</button>
+        <p class="hint" id="bookCoverStatus">表紙写真は任意です。</p>
+      </div>
+    </div>
+    <input type="file" id="bookCoverFile" accept="image/*" hidden />
+    <input type="file" id="bookCoverCamera" accept="image/*" capture="environment" hidden />
+
+    <div class="book-title-row">
+      <input type="text" id="bookTitle" class="text-input" placeholder="本のタイトル（表紙があれば空でも可）" />
+      <input type="text" id="bookAuthor" class="text-input" placeholder="著者（任意）" />
+    </div>
+    <input type="text" id="bookPage" class="text-input" placeholder="ページ番号（任意・例: p.128）" style="margin-top:8px" />
+
+    <div class="section-title">引用・気になった文章</div>
+    <textarea id="bookQuote" class="text-input" rows="3"
+      placeholder="キーボードのマイクボタンで読み上げて記録できます。"></textarea>
+
+    <div class="section-title">反応（任意）</div>
+    <div class="chip-row" id="bookReaction">
+      <button class="chip" data-rec="その通りだと思った">その通りだと思った</button>
+      <button class="chip" data-rec="違うと思った">違うと思った</button>
+      <button class="chip" data-rec="感情が動いた">感情が動いた</button>
+      <button class="chip" data-rec="なるほど・発見">なるほど・発見</button>
+      <button class="chip" data-rec="疑問">疑問</button>
+    </div>
+
+    <div class="section-title">コメント（なぜそう思ったか・任意）</div>
+    <textarea id="bookComment" class="text-input" rows="3"
+      placeholder="キーボードのマイクボタンで音声入力できます。"></textarea>
+
+    <button class="btn" id="bookSave" style="margin-top:12px">記録する</button>
+    <button class="btn ghost" id="bookSaveMore" style="margin-top:8px">記録して、同じ本にもう1件</button>
+  </main>
+
+  <!-- ================= コメント付け（コア体験） ================= -->
+  <main id="view-comment" class="view">
+    <div class="comment-top">
+      <button class="link-btn" id="commentQuit">やめる</button>
+      <div class="progress" id="commentProgress">0/0</div>
+    </div>
+
+    <div class="photo-stage">
+      <img id="commentPhoto" alt="取り込んだ写真" />
+    </div>
+
+    <div class="comment-field">
+      <textarea id="commentInput" rows="3"
+        placeholder="キーボードのマイクボタンで音声入力できます。そのときの状況・考え・感想を。"></textarea>
+    </div>
+
+    <div class="comment-actions">
+      <button class="btn ghost" id="commentPrev">← 前へ</button>
+      <button class="btn ghost sm" id="commentSkip">スキップ</button>
+      <button class="btn" id="commentNext">保存して次へ →</button>
+    </div>
+    <p class="hint">「保存して次へ」でコメントが記録されます。スキップしても写真は保存されています（コメント空）。</p>
+  </main>
+
+  <!-- ================= 完了 ================= -->
+  <main id="view-done" class="view">
+    <div class="done-box">
+      <div class="done-emoji">✅</div>
+      <h2>今回の分をぜんぶ見終わりました</h2>
+      <p class="hint" id="doneSummary"></p>
+      <button class="btn" id="doneToList">きろくを見る</button>
+      <button class="btn ghost" id="doneToImport" style="margin-top:8px">もっと取り込む</button>
+    </div>
+  </main>
+
+  <!-- ================= きろく(一覧) ================= -->
+  <main id="view-records" class="view">
+    <div class="section-title">きろく <span id="recordsCount" style="float:right;font-weight:400"></span></div>
+    <div id="recordsList"></div>
+  </main>
+
+  <!-- ================= 設定・データ ================= -->
+  <main id="view-settings" class="view">
+    <div class="section-title">エクスポート（分析用）</div>
+    <div class="card">
+      <p class="hint">すべての記録を JSON（写真はbase64・コメント・日時）で書き出します。<br>これを Claude Code に渡すと、関心・考え方の傾向を分析できます。</p>
+      <button class="btn" id="exportData">JSONで書き出す</button>
+    </div>
+
+    <div class="section-title">バックアップ</div>
+    <div class="card">
+      <p class="hint">機種変更や念のためのバックアップ。書き出した同じ形式のJSONを読み込めます（既存IDは重複スキップ）。</p>
+      <button class="btn ghost" id="importData" style="margin-bottom:8px">バックアップを読み込む</button>
+      <input type="file" id="importFile" accept="application/json" hidden />
+      <button class="btn danger" id="resetData">すべての記録を消す</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:14px">自己探求フォトログ v1（ローカル版）</p>
+  </main>
+
+  <!-- ================= ボトムナビ ================= -->
+  <nav class="nav">
+    <button data-nav="import" class="on"><span class="ni">📷</span>取り込み</button>
+    <button data-nav="records"><span class="ni">📖</span>きろく</button>
+    <button data-nav="settings"><span class="ni">⚙️</span>設定</button>
+  </nav>
+
+  <!-- 拡大表示モーダル -->
+  <div class="modal" id="viewer">
+    <div class="modal-mask" id="viewerMask"></div>
+    <div class="modal-body">
+      <img id="viewerPhoto" alt="拡大表示" />
+      <textarea id="viewerComment" rows="3" placeholder="コメント（音声入力できます）"></textarea>
+      <div class="viewer-meta" id="viewerMeta"></div>
+      <div class="viewer-actions">
+        <button class="btn ghost sm" id="viewerClose">閉じる</button>
+        <button class="btn sm" id="viewerSave">保存</button>
+        <button class="btn danger sm" id="viewerDelete">削除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト -->
+  <div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+  <script src="./store.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
